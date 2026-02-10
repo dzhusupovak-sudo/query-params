@@ -1,23 +1,30 @@
-import logo from './logo.svg';
 import './App.css';
+import { useState, useEffect } from 'react'
+import { useDebounce } from './hooks';
 
 function App() {
+  
+  const [query, setQuery] = useState('')
+  const [products, setProducts] = useState([])
+  const debouncedValue = useDebounce(query, 500)
+
+  useEffect(() => {
+     fetch(`https://dummyjson.com/products/search?q=${debouncedValue}`)
+      .then(res => res.json())
+      .then(data => setProducts(data.products))
+      .catch(err => console.log(err))
+  }, [debouncedValue])
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <input
+        placeholder="Search products..."
+        value={query}
+        onChange={e => setQuery(e.target.value)}
+      />
+      {products.map(p => (
+        <div key={p.id}>{p.title}</div>
+      ))}
     </div>
   );
 }
